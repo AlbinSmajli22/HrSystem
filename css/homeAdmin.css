@@ -757,14 +757,14 @@ body {
 .personalInfo tbody tr td {
   padding: 8px;
 }
-.ReportsTo {
+.TimeOffHistory {
   width: 100%;
   display: flex;
   flex-direction: column;
   margin-bottom: 30px;
   border: 1px solid #e7eaec;
 }
-.ReportsToHead {
+.TimeOffHistoryHead {
   width: 100%;
   background-color: #e3f2fd;
   display: flex;
@@ -775,7 +775,7 @@ body {
   padding-top: 10px;
   border-bottom: 1px solid #e7eaec;
 }
-.ReportsToHead h5 {
+.TimeOffHistoryHead h5 {
   display: inline-block;
   font-size: 14px;
   font-family: "open sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -783,38 +783,66 @@ body {
   color: #676a6c;
 }
 
-.ReportsToBody {
+.TimeOffHistoryBody {
   padding: 20px 30px;
   width: 100%;
   height: fit-content;
   background-color: white;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
 }
-.ReportsToBody img {
+.leave-history-chart {
+  width: 100%;
+}
+.leave-history-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.leave-chart-gridline {
+  stroke: #e7eaec;
+  stroke-width: 1;
+}
+.leave-chart-axis-label,
+.leave-chart-month-label {
+  fill: #676a6c;
+  font-family: "open sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 11px;
+}
+.leave-chart-line {
+  fill: none;
+  stroke: #2196f3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+.leave-chart-point {
+  fill: #2196f3;
+  stroke: #fff;
+  stroke-width: 2;
+}
+.TimeOffHistoryBody img {
   height: 40px;
   width: 40px;
   border-radius: 50%;
   margin-right: 10px;
 }
-.ReportsToBody p {
+.TimeOffHistoryBody p {
   padding: 0;
   margin: 0;
   font-size: 12px;
   color: #676a6c;
 }
-.ReportsToBody p strong {
+.TimeOffHistoryBody p strong {
   font-weight: 700;
 }
-.RecentReviews {
+.EmployeesAway {
   width: 100%;
   display: flex;
   flex-direction: column;
   margin-bottom: 30px;
   border: 1px solid #e7eaec;
 }
-.RecentReviewsHead {
+.EmployeesAwayHead {
   width: 100%;
   background-color: #e3f2fd;
   display: flex;
@@ -825,7 +853,7 @@ body {
   padding-top: 10px;
   border-bottom: 1px solid #e7eaec;
 }
-.RecentReviewsHead h5 {
+.EmployeesAwayHead h5 {
   display: inline-block;
   font-size: 14px;
   font-family: "open sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -833,233 +861,56 @@ body {
   color: #676a6c;
 }
 
-.RecentReviewsBody {
+.EmployeesAwayBody {
   padding: 20px 25px;
   width: 100%;
-  height: fit-content;
+  max-height: 300px;
   background-color: white;
   display: flex;
-  align-items: center;
+  align-items: start;
   justify-content: flex-start;
+  overflow: auto;
 }
 
-.RecentReviewsBody p {
-  padding: 0;
-  margin: 0;
-  font-size: 13px;
-  color: #676a6c;
+.EmployeesAwayTable{
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-family: "open sans","Helvetica Neue",Helvetica,Arial,sans-serif;
 }
-.RecentTraining {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 30px;
-  border: 1px solid #e7eaec;
+.EmployeesAwayTable thead tr{
+    text-align: left;
+    font-weight: 600;
+    color: #676a6c;
+    font-size: 12px;
 }
-.RecentTrainingHead {
-  width: 100%;
-  background-color: #e3f2fd;
-  display: flex;
-  flex-direction: row;
-  justify-content: start;
-  align-items: center;
-  padding-left: 20px;
-  padding-top: 10px;
-  border-bottom: 1px solid #e7eaec;
-}
-.RecentTrainingHead h5 {
-  display: inline-block;
-  font-size: 14px;
-  font-family: "open sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-weight: 600;
-  color: #676a6c;
-}
+.EmployeesAwayTable thead tr td {
+    margin-right: 5px;
+    padding-bottom: 10px;
+    font-weight: 700;
 
-.RecentTrainingBody {
-  padding: 20px 25px;
-  width: 100%;
-  height: fit-content;
-  background-color: white;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
 }
+.EmployeesAwayTable tbody tr{
+    text-align: left;
+    font-weight: 400;
+    color: #676A6C;
+    border-top:  1px #e7eaec solid;
+}
+.EmployeesAwayTable tbody tr td{
+    padding-top: 5px;
+    padding-bottom: 5px;
+    font-size: 10px;
+    font-weight: 400;
 
-.RecentTrainingBody p {
-  padding: 0;
-  margin: 0;
-  font-size: 13px;
-  color: #676a6c;
 }
-.RenewableDocuments {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 30px;
-  border: 1px solid #e7eaec;
-}
-.RenewableDocumentsHead {
-  width: 100%;
-  background-color: #e3f2fd;
-  display: flex;
-  flex-direction: row;
-  justify-content: start;
-  align-items: center;
-  padding-left: 20px;
-  padding-top: 10px;
-  border-bottom: 1px solid #e7eaec;
-}
-.RenewableDocumentsHead h5 {
-  display: inline-block;
-  font-size: 14px;
-  font-family: "open sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-weight: 600;
-  color: #676a6c;
-}
+.EmployeesAwayTable tbody tr .leavType{
+    font-size: 13px;
+    font-weight: 400;
 
-.RenewableDocumentsBody {
-  padding: 20px 25px;
-  width: 100%;
-  height: fit-content;
-  background-color: white;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
 }
-
-.RenewableDocumentsBody p {
-  padding: 0;
-  margin: 0;
-  font-size: 13px;
-  color: #676a6c;
+.EmployeesAwayTable tbody tr:nth-child(odd){
+    background-color: #f9f9f9;
 }
-.SalaryHistory {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 30px;
-  border: 1px solid #e7eaec;
-}
-.SalaryHistoryHead {
-  width: 100%;
-  background-color: #e3f2fd;
-  display: flex;
-  flex-direction: row;
-  justify-content: start;
-  align-items: center;
-  padding-left: 20px;
-  padding-top: 10px;
-  border-bottom: 1px solid #e7eaec;
-}
-.SalaryHistoryHead h5 {
-  display: inline-block;
-  font-size: 14px;
-  font-family: "open sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-weight: 600;
-  color: #676a6c;
-}
-
-.SalaryHistoryBody {
-  padding: 20px 25px;
-  width: 100%;
-  height: fit-content;
-  background-color: white;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-}
-
-.SalaryHistoryBody p {
-  padding: 0;
-  margin: 0;
-  font-size: 13px;
-  color: #676a6c;
-}
-.AssetsInYourCare {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 30px;
-  border: 1px solid #e7eaec;
-}
-.AssetsInYourCareHead {
-  width: 100%;
-  background-color: #e3f2fd;
-  display: flex;
-  flex-direction: row;
-  justify-content: start;
-  align-items: center;
-  padding-left: 20px;
-  padding-top: 10px;
-  border-bottom: 1px solid #e7eaec;
-}
-.AssetsInYourCareHead h5 {
-  display: inline-block;
-  font-size: 14px;
-  font-family: "open sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-weight: 600;
-  color: #676a6c;
-}
-
-.AssetsInYourCareBody {
-  padding: 20px 25px;
-  width: 100%;
-  height: fit-content;
-  background-color: white;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-}
-
-.AssetsInYourCareBody p {
-  padding: 0;
-  margin: 0;
-  font-size: 13px;
-  color: #676a6c;
-}
-.YourDependents {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 30px;
-  border: 1px solid #e7eaec;
-}
-.YourDependentsHead {
-  width: 100%;
-  background-color: #e3f2fd;
-  display: flex;
-  flex-direction: row;
-  justify-content: start;
-  align-items: center;
-  padding-left: 20px;
-  padding-top: 10px;
-  border-bottom: 1px solid #e7eaec;
-}
-.YourDependentsHead h5 {
-  display: inline-block;
-  font-size: 14px;
-  font-family: "open sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-weight: 600;
-  color: #676a6c;
-}
-
-.YourDependentsBody {
-  padding: 20px 25px;
-  width: 100%;
-  height: fit-content;
-  background-color: white;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-}
-
-.YourDependentsBody p {
-  padding: 0;
-  margin: 0;
-  font-size: 13px;
-  color: #676a6c;
-}
-
 .rightDiv {
   width: 23%;
 }

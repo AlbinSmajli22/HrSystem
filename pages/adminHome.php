@@ -59,6 +59,60 @@ $prep->bindParam(':company', $companyId, PDO::PARAM_INT);
 $prep->execute();
 $empUpcAnns = $prep->fetchAll();
 
+$leaveChartStart = new DateTimeImmutable('first day of this month');
+$leaveChartStart = $leaveChartStart->modify('-11 months');
+$leaveChartEnd = new DateTimeImmutable('last day of this month');
+$leaveChartStartDate = $leaveChartStart->format('Y-m-d');
+$leaveChartEndDate = $leaveChartEnd->format('Y-m-d');
+
+$leaveChartQuery = $con->prepare(
+    "SELECT DATE_FORMAT(r.`from`, '%Y-%m') AS leave_month, SUM(r.duration) AS leave_days
+     FROM timeoffrequests r
+     INNER JOIN users u ON u.user_id = r.User_ID
+     WHERE u.company = :company
+       AND r.status = 'Approved'
+       AND r.`from` BETWEEN :start_date AND :end_date
+       AND r.`from` <= CURDATE()
+     GROUP BY DATE_FORMAT(r.`from`, '%Y-%m')"
+);
+$leaveChartQuery->execute([
+    ':company' => $companyId,
+    ':start_date' => $leaveChartStartDate,
+    ':end_date' => $leaveChartEndDate,
+]);
+
+$leaveDaysByMonth = [];
+foreach ($leaveChartQuery->fetchAll(PDO::FETCH_ASSOC) as $leaveMonth) {
+    $leaveDaysByMonth[$leaveMonth['leave_month']] = (float) $leaveMonth['leave_days'];
+}
+
+$leaveChartMonths = [];
+$leaveChartValues = [];
+for ($monthOffset = 0; $monthOffset < 12; $monthOffset++) {
+    $month = $leaveChartStart->modify('+' . $monthOffset . ' months');
+    $leaveChartMonths[] = $month->format('M');
+    $leaveChartValues[] = $leaveDaysByMonth[$month->format('Y-m')] ?? 0;
+}
+
+$leaveChartTicks = array_values(array_unique(array_merge([0], $leaveChartValues), SORT_REGULAR));
+rsort($leaveChartTicks, SORT_NUMERIC);
+$leaveChartMax = max($leaveChartValues);
+$leaveChartScaleMax = $leaveChartMax > 0 ? $leaveChartMax : 1;
+$leaveChartPlotLeft = 72;
+$leaveChartPlotRight = 744;
+$leaveChartPlotTop = 24;
+$leaveChartPlotBottom = 238;
+$leaveChartPointSpacing = ($leaveChartPlotRight - $leaveChartPlotLeft) / (count($leaveChartValues) - 1);
+$leaveChartPoints = [];
+foreach ($leaveChartValues as $index => $value) {
+    $x = $leaveChartPlotLeft + $index * $leaveChartPointSpacing;
+    $y = $leaveChartPlotBottom - ($value / $leaveChartScaleMax) * ($leaveChartPlotBottom - $leaveChartPlotTop);
+    $leaveChartPoints[] = round($x, 2) . ',' . round($y, 2);
+}
+$formatLeaveDays = static function ($days) {
+    return rtrim(rtrim(number_format($days, 2, '.', ''), '0'), '.');
+};
+
 ?>
 
 <head>
@@ -197,7 +251,7 @@ $empUpcAnns = $prep->fetchAll();
                 <div class="upcomingAnn">
                     <div class="upcomingAnnHead">
                         <h5>
-                            <i class="fa-regular fa-calendar-check" ></i>
+                            <i class="fa-regular fa-calendar-check"></i>
                             Upcoming Work Anniversaries
                         </h5>
                     </div>
@@ -210,7 +264,7 @@ $empUpcAnns = $prep->fetchAll();
 
                                     <?php foreach ($empUpcAnns as $empUpcAnn): ?>
                                         <div class="userAnn">
-                                            <i class="fa-regular fa-calendar-check" ></i>
+                                            <i class="fa-regular fa-calendar-check"></i>
                                             <p>
                                                 <?= $empUpcAnn['name'] ?>
                                                 <?= $empUpcAnn['surname'] ?>
@@ -249,7 +303,7 @@ $empUpcAnns = $prep->fetchAll();
                 </div>
             </div>
             <div class="midDiv">
-               <div class="Calendar">
+                <div class="Calendar">
                     <div class="calendarHead">
                         <h5>
                             <img src="../images/calendar.png" alt="" height="24px" width="24px">
@@ -259,7 +313,8 @@ $empUpcAnns = $prep->fetchAll();
                     <p class="calendar-error" role="alert" hidden></p>
                     <div class="calendarBody">
                         <div class="currentDate" data-month="<?= $calendarMonth ?>" data-year="<?= $calendarYear ?>">
-                            <h5><?= htmlspecialchars($calendar->getCalendarMonth() . ' ' . $calendarDate->getYear(), ENT_QUOTES, 'UTF-8') ?></h5>
+                            <h5><?= htmlspecialchars($calendar->getCalendarMonth() . ' ' . $calendarDate->getYear(), ENT_QUOTES, 'UTF-8') ?>
+                            </h5>
                             <div class="calendarControls">
                                 <button type="button" class="calendar-today">
                                     today
@@ -291,7 +346,8 @@ $empUpcAnns = $prep->fetchAll();
                                                     : null;
                                                 $isToday = $day['currentMonth'] && $calendar->isCurrentDate($day['dayNumber']);
                                                 ?>
-                                                <td class="<?= $day['currentMonth'] ? 'calendar-current-month' : 'calendar-other-month' ?>">
+                                                <td
+                                                    class="<?= $day['currentMonth'] ? 'calendar-current-month' : 'calendar-other-month' ?>">
                                                     <span class="calendar-date<?= $isToday ? ' is-today' : '' ?>">
                                                         <?= $day['dayNumber'] ?>
                                                     </span>
@@ -321,7 +377,8 @@ $empUpcAnns = $prep->fetchAll();
                                 <?php else: ?>
                                     <?php foreach ($calendarLeaveTypes as $leaveType): ?>
                                         <div class="legend"
-                                            style="background-color: <?= htmlspecialchars($leaveType['color'], ENT_QUOTES, 'UTF-8') ?>"></div>
+                                            style="background-color: <?= htmlspecialchars($leaveType['color'], ENT_QUOTES, 'UTF-8') ?>">
+                                        </div>
                                         <p><?= htmlspecialchars($leaveType['name'], ENT_QUOTES, 'UTF-8') ?></p>
                                     <?php endforeach; ?>
                                 <?php endif; ?>
@@ -329,98 +386,80 @@ $empUpcAnns = $prep->fetchAll();
                         </div>
                     </div>
                 </div>
-                <div class="ReportsTo">
-                    <div class="ReportsToHead">
+                <div class="TimeOffHistory">
+                    <div class="TimeOffHistoryHead">
                         <h5>
-                            <img src="../images/orgchart.png" alt="" height="24px" width="24px">
-                            You Report To
+                            <i class="fa-solid fa-chart-line"></i>
+                            Approved Leave Days
                         </h5>
                     </div>
-                    <div class="ReportsToBody">
-                        <img src="../images/albin-smajli.png" alt="">
-
+                    <div class="TimeOffHistoryBody">
+                        <div class="leave-history-chart">
+                            <svg viewBox="0 0 780 290" role="img"
+                                aria-label="Approved leave days by month for the last twelve months">
+                                <title>Approved leave days by month</title>
+                                <desc>Monthly totals for the last twelve months, grouped by the leave start month.</desc>
+                                <?php foreach ($leaveChartTicks as $tick): ?>
+                                    <?php
+                                    $tickY = $leaveChartPlotBottom - ($tick / $leaveChartScaleMax) * ($leaveChartPlotBottom - $leaveChartPlotTop);
+                                    ?>
+                                    <line x1="<?= $leaveChartPlotLeft ?>" y1="<?= round($tickY, 2) ?>"
+                                        x2="<?= $leaveChartPlotRight ?>" y2="<?= round($tickY, 2) ?>"
+                                        class="leave-chart-gridline" />
+                                    <text x="60" y="<?= round($tickY + 4, 2) ?>" text-anchor="end"
+                                        class="leave-chart-axis-label">
+                                        <?= htmlspecialchars($formatLeaveDays($tick), ENT_QUOTES, 'UTF-8') ?>
+                                    </text>
+                                <?php endforeach; ?>
+                                <polyline points="<?= htmlspecialchars(implode(' ', $leaveChartPoints), ENT_QUOTES, 'UTF-8') ?>"
+                                    class="leave-chart-line" />
+                                <?php foreach ($leaveChartValues as $index => $value): ?>
+                                    <?php
+                                    $x = $leaveChartPlotLeft + $index * $leaveChartPointSpacing;
+                                    $y = $leaveChartPlotBottom - ($value / $leaveChartScaleMax) * ($leaveChartPlotBottom - $leaveChartPlotTop);
+                                    ?>
+                                    <circle cx="<?= round($x, 2) ?>" cy="<?= round($y, 2) ?>" r="3.5"
+                                        class="leave-chart-point">
+                                        <title><?= htmlspecialchars($leaveChartMonths[$index] . ': ' . $formatLeaveDays($value) . ' days', ENT_QUOTES, 'UTF-8') ?></title>
+                                    </circle>
+                                    <text x="<?= round($x, 2) ?>" y="266" text-anchor="middle" class="leave-chart-month-label">
+                                        <?= htmlspecialchars($leaveChartMonths[$index], ENT_QUOTES, 'UTF-8') ?>
+                                    </text>
+                                <?php endforeach; ?>
+                            </svg>
+                        </div>
                     </div>
                 </div>
-                <div class="RecentReviews">
-                    <div class="RecentReviewsHead">
+                <div class="EmployeesAway">
+                    <div class="EmployeesAwayHead">
                         <h5>
-                            <img src="../images/review.png" alt="" height="24px" width="24px">
-                            Recent Reviews
+                            <img src="../images/away.png" alt="" height="24px" width="24px">
+                            Employees Away
                         </h5>
                     </div>
-                    <div class="RecentReviewsBody">
-                        <p>
-                            You have no performance reviews on file at the moment. As you undertake them, the most
-                            recent reviews will be shown here.
-                        </p>
-                    </div>
-                </div>
-                <div class="RecentTraining">
-                    <div class="RecentTrainingHead">
-                        <h5>
-                            <img src="../images/training.png" alt="" height="24px" width="24px">
-                            Recent Training
-                        </h5>
-                    </div>
-                    <div class="RecentTrainingBody">
-                        <p>
-                            There are no recent courses in your file at the moment. As you complete internal training
-                            courses, they will be displayed here.
-                        </p>
-                    </div>
-                </div>
-                <div class="RenewableDocuments">
-                    <div class="RenewableDocumentsHead">
-                        <h5>
-                            <img src="../images/renewable.png" alt="" height="24px" width="24px">
-                            Renewable Documents
-                        </h5>
-                    </div>
-                    <div class="RenewableDocumentsBody">
-                        <p>
-                            There are no renewable documents in your file at the moment. These are documents pertaining
-                            to your work, such as a certificates or licences that must be renewed periodically.
-                        </p>
-                    </div>
-                </div>
-                <div class="SalaryHistory">
-                    <div class="SalaryHistoryHead">
-                        <h5>
-                            <img src="../images/position.png" alt="" height="24px" width="24px">
-                            Your Position/Salary History
-                        </h5>
-                    </div>
-                    <div class="SalaryHistoryBody">
-                        <p>
-                            There is no position history recorded on your file at the moment.
-                        </p>
-                    </div>
-                </div>
-                <div class="AssetsInYourCare">
-                    <div class="AssetsInYourCareHead">
-                        <h5>
-                            <img src="../images/asset.png" alt="" height="24px" width="24px">
-                            Assets In Your Care
-                        </h5>
-                    </div>
-                    <div class="AssetsInYourCareBody">
-                        <p>
-                            There are no company assets currently marked as being out on loan to you. If you are loaned
-                            a company asset such as a phone, laptop or keycard etc., then they will show in here.
-                        </p>
-                    </div>
-                </div>
-                <div class="YourDependents">
-                    <div class="YourDependentsHead">
-                        <h5>
-                            <img src="../images/dependent.png" alt="" height="24px" width="24px">
-                            Your Dependents
-                        </h5>
-                    </div>
-                    <div class="YourDependentsBody">
-                        <p>
-                            There are no dependents recorded on your file at the moment.
-                        </p>
+                    <div class="EmployeesAwayBody">
+                        <table class="EmployeesAwayTable">
+                            <thead>
+                                <tr>
+                                    <td>Name</td>
+                                    <td>Leave Type</td>
+                                    <td>Days</td>
+                                    
+                                </tr>
+                            </thead>
+                            <tbody>
+                                    <tr>
+                                        <td >Valmir Leci </td>
+                                        <td>Annual Leave</td>
+                                        <td>5</td>
+                                    </tr>
+                                    <tr>
+                                        <td >Albin Smajli</td>
+                                        <td>Sick Leave</td>
+                                        <td>3</td>
+                                    </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
