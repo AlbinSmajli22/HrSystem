@@ -113,6 +113,19 @@ $formatLeaveDays = static function ($days) {
     return rtrim(rtrim(number_format($days, 2, '.', ''), '0'), '.');
 };
 
+$employeesAwayQuery = $con->prepare(
+    "SELECT u.name, u.surname, r.leave_type, r.duration
+     FROM timeoffrequests r
+     INNER JOIN users u ON u.user_id = r.User_ID
+     WHERE u.company = :company
+       AND r.status = 'Approved'
+       AND r.`from` <= CURDATE()
+       AND r.`to` >= CURDATE()
+     ORDER BY u.name, u.surname, r.`from`"
+);
+$employeesAwayQuery->execute([':company' => $companyId]);
+$employeesAway = $employeesAwayQuery->fetchAll(PDO::FETCH_ASSOC);
+
 ?>
 
 <head>
@@ -448,16 +461,19 @@ $formatLeaveDays = static function ($days) {
                                 </tr>
                             </thead>
                             <tbody>
+                                <?php if ($employeesAway): ?>
+                                    <?php foreach ($employeesAway as $employeeAway): ?>
+                                        <tr>
+                                            <td><?= htmlspecialchars($employeeAway['name'] . ' ' . $employeeAway['surname'], ENT_QUOTES, 'UTF-8') ?></td>
+                                            <td><?= htmlspecialchars($employeeAway['leave_type'], ENT_QUOTES, 'UTF-8') ?></td>
+                                            <td><?= htmlspecialchars($formatLeaveDays($employeeAway['duration']), ENT_QUOTES, 'UTF-8') ?></td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
                                     <tr>
-                                        <td >Valmir Leci </td>
-                                        <td>Annual Leave</td>
-                                        <td>5</td>
+                                        <td colspan="3">No employees on leave today</td>
                                     </tr>
-                                    <tr>
-                                        <td >Albin Smajli</td>
-                                        <td>Sick Leave</td>
-                                        <td>3</td>
-                                    </tr>
+                                <?php endif; ?>
                             </tbody>
                         </table>
                     </div>
