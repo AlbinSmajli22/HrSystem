@@ -126,6 +126,99 @@ $employeesAwayQuery = $con->prepare(
 $employeesAwayQuery->execute([':company' => $companyId]);
 $employeesAway = $employeesAwayQuery->fetchAll(PDO::FETCH_ASSOC);
 
+$smtp = $con->prepare("SELECT COUNT(*) FROM users WHERE company = :company");
+$smtp->execute([':company' => $companyId]);
+$employeeCount = (int)$smtp->fetchColumn();
+
+$employeeMixQuery = $con->prepare(
+    "SELECT CASE
+                WHEN LOWER(TRIM(gender)) IN ('male', 'm') THEN 'Male'
+                WHEN LOWER(TRIM(gender)) IN ('female', 'f', 'fmale') THEN 'Female'
+                ELSE 'Not specified'
+            END AS label,
+            COUNT(*) AS employee_count
+     FROM users
+     WHERE company = :company
+     GROUP BY label
+     ORDER BY FIELD(label, 'Male', 'Female', 'Not specified')"
+);
+$employeeMixQuery->execute([':company' => $companyId]);
+$employeeMix = $employeeMixQuery->fetchAll(PDO::FETCH_ASSOC);
+
+$departmentMixQuery = $con->prepare(
+    "SELECT COALESCE(NULLIF(TRIM(d.departament_name), ''), 'Unassigned') AS label,
+            COUNT(*) AS employee_count
+     FROM users u
+     LEFT JOIN departament d
+       ON d.departament_id = u.Departament_ID
+      AND d.company_id = u.company
+     WHERE u.company = :company
+     GROUP BY label
+     ORDER BY label"
+);
+$departmentMixQuery->execute([':company' => $companyId]);
+$departmentMix = $departmentMixQuery->fetchAll(PDO::FETCH_ASSOC);
+
+$employmentStatusQuery = $con->prepare(
+    "SELECT COALESCE(NULLIF(TRIM(status), ''), 'Not specified') AS label,
+            COUNT(*) AS employee_count
+     FROM users
+     WHERE company = :company
+     GROUP BY label
+     ORDER BY label"
+);
+$employmentStatusQuery->execute([':company' => $companyId]);
+$employmentStatuses = $employmentStatusQuery->fetchAll(PDO::FETCH_ASSOC);
+
+function renderDashboardDonut($chartId, $title, $rows, $colors)
+{
+    $total = array_sum(array_map(static function ($row) {
+        return (int)$row['employee_count'];
+    }, $rows));
+    $circumference = 2 * M_PI * 38;
+    $offset = 0;
+    $visibleRows = array_values(array_filter($rows, static function ($row) {
+        return (int)$row['employee_count'] > 0;
+    }));
+    $segmentCount = count($visibleRows);
+    $gapSize = $segmentCount > 1 ? 2 : 0;
+    $availableCircumference = $circumference - ($gapSize * $segmentCount);
+    $escapedTitle = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
+
+    echo '<div class="employee-donut">';
+    echo '<svg viewBox="0 0 100 100" role="img" aria-labelledby="' . $chartId . '-title ' . $chartId . '-description">';
+    echo '<title id="' . $chartId . '-title">' . $escapedTitle . '</title>';
+    echo '<desc id="' . $chartId . '-description">Hover over a segment to see its employee count.</desc>';
+    echo '<circle class="employee-donut-track" cx="50" cy="50" r="38"></circle>';
+    echo '<g transform="rotate(-90 50 50)">';
+
+    foreach ($visibleRows as $index => $row) {
+        $label = (string)$row['label'];
+        $count = (int)$row['employee_count'];
+
+        if ($count > 0 && $total > 0) {
+            $segmentLength = $availableCircumference * ($count / $total);
+            $remainingLength = $circumference - $segmentLength;
+            $tooltip = sprintf(
+                '%s: %d %s',
+                $label,
+                $count,
+                $count === 1 ? 'employee' : 'employees'
+            );
+            echo '<circle class="employee-donut-segment" cx="50" cy="50" r="38" stroke="' . $colors[$index % count($colors)] . '"';
+            echo ' stroke-dasharray="' . number_format($segmentLength, 3, '.', '') . ' ' . number_format($remainingLength, 3, '.', '') . '"';
+            echo ' stroke-dashoffset="-' . number_format($offset, 3, '.', '') . '">';
+            echo '<title>' . htmlspecialchars($tooltip, ENT_QUOTES, 'UTF-8') . '</title>';
+            echo '</circle>';
+            $offset += $segmentLength + $gapSize;
+        }
+    }
+
+    echo '</g></svg>';
+    echo '<h3>' . $escapedTitle . '</h3>';
+    echo '</div>';
+}
+
 ?>
 
 <head>
@@ -480,8 +573,20 @@ $employeesAway = $employeesAwayQuery->fetchAll(PDO::FETCH_ASSOC);
                 </div>
             </div>
             <div class="rightDiv">
-
-
+                <div class="empcharts">
+                    <div class="charts">
+                        <?php renderDashboardDonut('employee-mix', 'Employee Mix', $employeeMix, ['#3772d7', '#f17b9a', '#a8b1bd']); ?>
+                        <?php renderDashboardDonut('department-mix', 'Departments', $departmentMix, ['#3772d7', '#42a5a0', '#f3a64a', '#8f78cf', '#f17b9a', '#7ca85a', '#e16b58']); ?>
+                        <?php renderDashboardDonut('employment-status', 'Employment Status', $employmentStatuses, ['#3772d7', '#42a5a0', '#f3a64a', '#8f78cf', '#f17b9a', '#7ca85a', '#e16b58']); ?>
+                    </div>
+                </div>
+                <div class="empcount">
+                    <div class="empcounter">
+                        <h3>Employee Count</h3>
+                        <h1><?= htmlspecialchars($employeeCount) ?></h1>  
+                        <p>Active (non terminated) Employees</p>                     
+                    </div>
+                </div>
             </div>
 
         </div>

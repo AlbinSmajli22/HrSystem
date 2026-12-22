@@ -914,6 +914,96 @@ body {
 .rightDiv {
   width: 23%;
 }
+.empcharts{
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 30px;
+  align-items: center;
+}
+.charts{
+  width: 200px;
+  height: fit-content;
+  background-color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid #e7eaec;
+}
+.charts h3{
+  font-family: "open sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #676a6c;
+  margin: 0;
+}
+.employee-donut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.employee-donut svg {
+  display: block;
+  flex: 0 0 68px;
+  width: 58px;
+  height: 58px;
+}
+.employee-donut-track,
+.employee-donut-segment {
+  fill: none;
+  stroke-width: 25;
+}
+.employee-donut-track {
+  stroke: #edf1f5;
+}
+.employee-donut-segment {
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.employee-donut-segment:hover {
+  opacity: 0.78;
+}
+.empcount{
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 30px;
+  align-items: center;
+}
+.empcounter{
+  width: 200px;
+  height: fit-content;
+  background-color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: start;
+  padding: 20px 20px 5px 20px;
+  border: 1px solid #e7eaec;
+}
+.empcounter h3{
+  font-family: "open sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #676a6c;
+}
+.empcounter h1{
+  font-family: "open sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 26px;
+  font-weight: 400;
+  color: #676a6c;
+}
+.empcounter p{
+  font-family: "open sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  color: #676a6c;
+  font-style: italic;
+}
 .JobPortal {
   width: 100%;
   display: flex;
